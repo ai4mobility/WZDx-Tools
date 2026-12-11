@@ -1,0 +1,27 @@
+{
+  "about": "Three questions for the ablation, written before running it, for the signal-timing engineer in DESIGN.md section 1.",
+  "env": {
+    "WZDX_SNAPSHOT": "snapshots/2026-11-05",
+    "WZDX_NOW": "1793888460"
+  },
+  "max_steps": 8,
+  "questions": [
+    {
+      "id": "busch_lane_availability",
+      "question": "With the right lane closed on East Busch Boulevard, how many travel lanes remain available to carry traffic through the work zone?",
+      "answer": "Two of the three travel lanes remain open. Checked in the November 5, 2026 Florida snapshot, record ID 4577091647/292055206, using the lanes array showing the right lane closed."
+    },
+    {
+      "id": "busch_parent_capacity",
+      "question": "Can I estimate the lane-group capacity for the parent Busch Boulevard event using its reported lane information?",
+      "answer": "No. The parent Busch Boulevard record does not contain lane-level information, so the number of available lanes cannot be established and lane-group capacity cannot be estimated. Checked in the November 5, 2026 Florida snapshot, parent record ID 4577091647, where lane information is not reported."
+    },
+    {
+      "id": "az60_date_verification",
+      "question": "Can I rely on the reported start date of the US-60 work-zone event as a verified date for my traffic analysis?",
+      "answer": "No. The start-date verification flag is False and the start_date_accuracy field is null, so the reported start date is not verified. Checked in the November 5, 2026 Arizona snapshot, record ID 267686, using the date-verification and accuracy fields."
+    }
+  ]
+}
+
+
