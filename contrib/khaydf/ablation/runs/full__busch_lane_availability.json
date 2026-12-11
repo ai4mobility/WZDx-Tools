@@ -1,0 +1,108 @@
+{
+ "harness": "ablation.py",
+ "model": "Qwen/Qwen3-1.7B",
+ "thinking": false,
+ "seed": 1,
+ "server": "contrib/khaydf/server.py",
+ "date": "2026-12-11T13:08:59+00:00",
+ "data": "WZDx snapshot snapshots/2026-11-05",
+ "device": "cpu",
+ "setup": "full",
+ "descriptions_of_your_tools": {
+  "rate_confidence": "How much to trust ONE reported work-zone record before acting on it (for example before retiming a signal). feed: 'FL', 'AZ' or a name from list_feeds. work_zone_id: the id shown by get_work_zones or check_location. Returns a confidence label (high, medium, low, or unknown) with the reasons, built only from documented WZDx fields: date verification (where the feed truly supplies it), record freshness (days since update_date; fresh <=7, moderate 8-30, stale >30), and worker-presence confidence. Position verification is not used because it does not vary in these feeds. A feed that reports no real verification (Arizona) is treated as unknown, not as evidence of unreliability. The label describes trustworthiness only; whether lane impact was reported is shown separately as a data-completeness note, so missing information is not mistaken for inaccurate information. Freshness thresholds are operational (based on the Nov 5 feed) and may be refined. This reads a reported, self-declared record: it is not independent verification, and a closure acted on in the field should be confirmed with the reporting agency. For feed-wide quality use feed_quality; for an unknown id call get_work_zones or check_location first. Read-only.",
+  "estimate_capacity": "Preliminary screening estimate of the through-capacity of a signalized ARTERIAL approach under a reported lane closure, by the HCM saturation-flow method c = s * N * (g/C). feed: 'FL', 'AZ' or a name from list_feeds. work_zone_id: the id from get_work_zones or check_location. green_cycle_ratio (g/C): the effective-green-to- cycle ratio for the approach, between 0 and 1; it is REQUIRED because the WZDx feed does not carry signal timing, and no default is assumed. demand_vph: optional approach demand (veh/h); given it, the tool also reports the volume-to-capacity ratio. Returns capacity per open lane and for the whole lane group, in veh/h, with N = open travel lanes (shoulders excluded, closed lanes removed). Uses the HCM ideal saturation flow s = 1900 pc/h/green/lane, base only: no heavy-vehicle, lane-width, grade or turning adjustment factors, because the feed does not supply them. This is a screening estimate for a signalized arterial, not a full HCM operational analysis, and not valid for freeways (freeway work-zone capacity uses a different method). If the record reports no lane detail, capacity cannot be estimated and the tool says so. A signal-timing engineer should confirm the real timing and a traffic count before retiming. Read-only."
+ },
+ "tools_served": [
+  "list_feeds",
+  "get_work_zones",
+  "check_location",
+  "get_detours",
+  "feed_quality",
+  "rate_confidence",
+  "estimate_capacity"
+ ],
+ "instructions": "Work zones from public WZDx feeds (USDOT format): Florida (FL, FDOT via One.network), Arizona (AZ) and others from list_feeds. Times are local. Most work zones do not report lane impact and none has a verified position: say \"unknown\" and \"reported\", never \"open\" or \"confirmed\". No reported work zone does not mean none exists. This server adds two tools for deciding what to do about a work zone on a signalized arterial. First find the work zone with get_work_zones or check_location, then use its id with: rate_confidence, to judge how much to trust the record (freshness, date verification where the feed supplies it, worker confidence) before acting on it; and estimate_capacity, for a preliminary HCM saturation-flow estimate of the open approach capacity under the closure (it requires the signal green-to-cycle ratio g/C, which is not in the feed). estimate_capacity is a screening estimate for signalized arterials, not for freeways. Use the toolkit tools for everything else.",
+ "calls": [
+  {
+   "name": "list_feeds",
+   "arguments": {
+    "state": "florida"
+   },
+   "check": "ok",
+   "result": "1 feed(s) in the USDOT WZDx registry for florida:\n- fldot: Florida DOT (florida) · WZDx 4.2 · open"
+  },
+  {
+   "name": "get_work_zones",
+   "arguments": {
+    "feed": "FL",
+    "road": "East Busch Boulevard"
+   },
+   "check": "ok",
+   "result": "2 active work zone(s) match in the fldot feed (WZDx 4.2, updated Thu Nov 5 09:21 EST); showing 2. Lane impact unknown for 1 of 2.\n- East Busch Boulevard · direction not reported · lane impact unknown (not reported)\n  East Busch Boulevard, Tampa\n  Tue Nov 3 09:00 EST to Thu Nov 5 16:00 EST · reported by City of Tampa, Florida · position not verified, dates not verified · id 4577091647\n- East Busch Boulevard · eastbound · some lanes closed · right lane of 3 closed\n  Lane closure\n  Tue Nov 3 09:01 EST to Thu Nov 5 16:00 EST · reported by City of Tampa, Florida · position not verified, dates verified · id 4577091647/292055206"
+  },
+  {
+   "name": "check_location",
+   "arguments": {
+    "feed": "FL",
+    "lat": 28.5676,
+    "lon": -80.6422
+   },
+   "check": "ok",
+   "result": "No active work zone is reported within 0.5 mi of (28.56760, -80.64220) in the fldot feed. That is not proof there is none: if the camera sees cones, barrels or workers, trust the camera."
+  },
+  {
+   "name": "get_work_zones",
+   "arguments": {
+    "feed": "FL",
+    "road": "East Busch Boulevard",
+    "near_lat": 28.5676,
+    "near_lon": -80.6422,
+    "radius_mi": 5.0
+   },
+   "check": "ok",
+   "result": "0 active work zone(s) match in the fldot feed (WZDx 4.2, updated Thu Nov 5 09:21 EST); showing 0. Lane impact unknown for 0 of 0."
+  },
+  {
+   "name": "get_detours",
+   "arguments": {
+    "feed": "FL",
+    "work_zone_id": "4577091647/292055206"
+   },
+   "check": "ok",
+   "result": "No detour route is linked to work zone 4577091647/292055206 in the fldot feed."
+  },
+  {
+   "name": "feed_quality",
+   "arguments": {
+    "feed": "FL"
+   },
+   "check": "ok",
+   "result": "fldot: WZDx 4.2, published by one.network, updated Thu Nov 5 09:21 EST.\n- 3,109 work zones (active 1,334, completed 1,056, pending 719) and 25,320 detour routes; 28,429 features in all.\n- lane impact unknown: 2,994 (96%)\n- start date after the end date: 0 (0%)\n- start position verified: 0 (0%); start date verified: 595 (19%)\n- no road name: 688 (22%)\n- lane-by-lane detail: 31 (1%); workers reported: 48 (2%); reduced speed limit: 16 (1%)\n- top reporting organizations: Plant City, FL 1,712, Florida DOT 547, ELGIN 325, City of Tampa, Florida 195, Hillsborough County, Florida 46"
+  },
+  {
+   "name": "rate_confidence",
+   "arguments": {
+    "feed": "FL",
+    "work_zone_id": "4577091647/292055206"
+   },
+   "check": "ok",
+   "result": "Confidence: HIGH for work zone 4577091647/292055206 on East Busch Boulevard, East Busch Boulevard, Tampa, Florida (fldot feed, reported by City of Tampa, Florida).\nWhy: updated 2 day(s) ago (fresh); start and end dates verified; no worker-presence report.\nCompleteness: lane impact reported.\nThis is a reported record, not independently verified; confirm with the agency before acting in the field."
+  },
+  {
+   "name": "estimate_capacity",
+   "arguments": {
+    "feed": "FL",
+    "work_zone_id": "4577091647/292055206",
+    "green_cycle_ratio": 0.4
+   },
+   "check": "ok",
+   "result": "Preliminary capacity estimate for work zone 4577091647/292055206 on East Busch Boulevard, East Busch Boulevard, Tampa, Florida (fldot feed): a signalized arterial approach with 2 of 3 travel lane(s) open (1 closed).\nMethod: HCM saturation flow, c = s * N * (g/C), with s = 1900 pc/h/green/lane (ideal, base only), N = 2 open lane(s), g/C = 0.4.\n- capacity per open lane: 760 veh/h\n- lane-group capacity (N = 2): 1,520 veh/h\nScreening estimate only, not a full HCM operational analysis: s is the ideal value with no adjustment factors (heavy vehicles, lane width, grade, turns), g/C is user-supplied, and the lane configuration is reported, not verified. Confirm signal timing and a traffic count before retiming."
+  }
+ ],
+ "answer": null,
+ "note": "stopped after 8 steps without an answer",
+ "turns": 8,
+ "model_s": 3108.8,
+ "question_id": "busch_lane_availability",
+ "question": "With the right lane closed on East Busch Boulevard, how many travel lanes remain available to carry traffic through the work zone?"
+}

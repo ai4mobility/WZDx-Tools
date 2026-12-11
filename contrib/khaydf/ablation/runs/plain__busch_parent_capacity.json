@@ -1,0 +1,70 @@
+{
+ "harness": "ablation.py",
+ "model": "Qwen/Qwen3-1.7B",
+ "thinking": false,
+ "seed": 1,
+ "server": "contrib/khaydf/server.py",
+ "date": "2026-12-11T14:04:15+00:00",
+ "data": "WZDx snapshot snapshots/2026-11-05",
+ "device": "cpu",
+ "setup": "plain",
+ "descriptions_of_your_tools": {
+  "rate_confidence": "Return a confidence value for a work-zone record. feed: feed name. work_zone_id: the record id. Read-only.",
+  "estimate_capacity": "Compute a capacity number for a work-zone record. feed: feed name. work_zone_id: the record id. green_cycle_ratio: a number. demand_vph: an optional number. Read-only."
+ },
+ "tools_served": [
+  "list_feeds",
+  "get_work_zones",
+  "check_location",
+  "get_detours",
+  "feed_quality",
+  "rate_confidence",
+  "estimate_capacity"
+ ],
+ "instructions": "Work zones from public WZDx feeds (USDOT format): Florida (FL, FDOT via One.network), Arizona (AZ) and others from list_feeds. Times are local. Most work zones do not report lane impact and none has a verified position: say \"unknown\" and \"reported\", never \"open\" or \"confirmed\". No reported work zone does not mean none exists.",
+ "calls": [
+  {
+   "name": "list_feeds",
+   "arguments": {
+    "state": "florida"
+   },
+   "check": "ok",
+   "result": "1 feed(s) in the USDOT WZDx registry for florida:\n- fldot: Florida DOT (florida) · WZDx 4.2 · open"
+  },
+  {
+   "name": "get_work_zones",
+   "arguments": {
+    "feed": "fldot",
+    "road": "Busch Boulevard"
+   },
+   "check": "ok",
+   "result": "2 active work zone(s) match in the fldot feed (WZDx 4.2, updated Thu Nov 5 09:21 EST); showing 2. Lane impact unknown for 1 of 2.\n- East Busch Boulevard · direction not reported · lane impact unknown (not reported)\n  East Busch Boulevard, Tampa\n  Tue Nov 3 09:00 EST to Thu Nov 5 16:00 EST · reported by City of Tampa, Florida · position not verified, dates not verified · id 4577091647\n- East Busch Boulevard · eastbound · some lanes closed · right lane of 3 closed\n  Lane closure\n  Tue Nov 3 09:01 EST to Thu Nov 5 16:00 EST · reported by City of Tampa, Florida · position not verified, dates verified · id 4577091647/292055206"
+  },
+  {
+   "name": "check_location",
+   "arguments": {
+    "feed": "fldot",
+    "lat": 28.5763,
+    "lon": -80.6455,
+    "radius_mi": 0.5
+   },
+   "check": "ok",
+   "result": "No active work zone is reported within 0.5 mi of (28.57630, -80.64550) in the fldot feed. That is not proof there is none: if the camera sees cones, barrels or workers, trust the camera."
+  },
+  {
+   "name": "get_detours",
+   "arguments": {
+    "feed": "fldot",
+    "work_zone_id": "4577091647/292055206"
+   },
+   "check": "ok",
+   "result": "No detour route is linked to work zone 4577091647/292055206 in the fldot feed."
+  }
+ ],
+ "answer": "The work zone reported has a lane impact of \"unknown\" and no detour route is linked to it. The work zone is reported by the City of Tampa, Florida, and the position and dates are not verified.",
+ "note": null,
+ "turns": 5,
+ "model_s": 1330.4,
+ "question_id": "busch_parent_capacity",
+ "question": "Can I estimate the lane-group capacity for the parent Busch Boulevard event using its reported lane information?"
+}

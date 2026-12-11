@@ -1,0 +1,32 @@
+{
+ "harness": "ablation.py",
+ "model": "Qwen/Qwen3-1.7B",
+ "thinking": false,
+ "seed": 1,
+ "server": "contrib/khaydf/server.py",
+ "date": "2026-12-11T14:54:42+00:00",
+ "data": "WZDx snapshot snapshots/2026-11-05",
+ "device": "cpu",
+ "setup": "plain",
+ "descriptions_of_your_tools": {
+  "rate_confidence": "Return a confidence value for a work-zone record. feed: feed name. work_zone_id: the record id. Read-only.",
+  "estimate_capacity": "Compute a capacity number for a work-zone record. feed: feed name. work_zone_id: the record id. green_cycle_ratio: a number. demand_vph: an optional number. Read-only."
+ },
+ "tools_served": [
+  "list_feeds",
+  "get_work_zones",
+  "check_location",
+  "get_detours",
+  "feed_quality",
+  "rate_confidence",
+  "estimate_capacity"
+ ],
+ "instructions": "Work zones from public WZDx feeds (USDOT format): Florida (FL, FDOT via One.network), Arizona (AZ) and others from list_feeds. Times are local. Most work zones do not report lane impact and none has a verified position: say \"unknown\" and \"reported\", never \"open\" or \"confirmed\". No reported work zone does not mean none exists.",
+ "calls": [],
+ "answer": "I cannot call any functions to answer this question. The user is asking whether they can rely on the reported start date of a US-60 work-zone event as a verified date for their traffic analysis. The available functions do not provide information about the reliability of the start date or the verification status of dates in work zones.",
+ "note": null,
+ "turns": 1,
+ "model_s": 233.5,
+ "question_id": "az60_date_verification",
+ "question": "Can I rely on the reported start date of the US-60 work-zone event as a verified date for my traffic analysis?"
+}
